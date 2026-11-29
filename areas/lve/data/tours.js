@@ -1,0 +1,2 @@
+window.TOURS_CUSTOM = [
+];

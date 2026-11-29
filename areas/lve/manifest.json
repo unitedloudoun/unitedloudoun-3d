@@ -1,0 +1,81 @@
+{
+ "id": "lve",
+ "title": "Route 3A - Loudoun Valley Estates",
+ "note": "Illustration from public record figures, not an engineering survey.",
+ "updated": "2026-11-28",
+ "data": {
+  "scripts": [
+   "areas/lve/data/scene_v2.js",
+   "areas/lve/data/extras3.js",
+   "areas/lve/data/bookmarks.js",
+   "areas/lve/data/roads.js"
+  ],
+  "tiles": "areas/lve/data/tiles/",
+  "parcels": "areas/lve/data/parcels.json",
+  "schools": "areas/lve/data/schools.json",
+  "row": "areas/lve/data/row_widths.json",
+  "mars": "areas/lve/data/mars.json",
+  "tours": "areas/lve/data/tours.js",
+  "moorefield": "areas/lve/data/moorefield.json"
+ },
+ "start": {
+  "view": "approved",
+  "season": "off"
+ },
+ "colors": {
+  "route3a": "#ff5a00",
+  "existing": "#1f6fff",
+  "water": "#00b7ff",
+  "parcel": "#fff2a8",
+  "pin": "#16232f",
+  "pin_ring": "#ffffff",
+  "spot": "#ffffff",
+  "routes": {
+   "Route 1": "#b84dff",
+   "Route 1F": "#ff4fa3",
+   "Route 2": "#00e5ff",
+   "Route 3": "#ffffff",
+   "Route 4": "#7dff1a",
+   "Route 5": "#ffe600",
+   "Route 3A": "#ff5a00"
+  },
+  "areas": {
+   "1": "#00ff9d",
+   "2": "#ff2bd6",
+   "3": "#ffe600",
+   "4": "#d9c2ff",
+   "5": "#7c4dff"
+  }
+ },
+ "sliders": {
+  "height": {
+   "min": 110,
+   "max": 180,
+   "step": 1,
+   "default": 165
+  },
+  "sag": {
+   "min": 1,
+   "max": 6,
+   "step": 0.5,
+   "default": 3
+  },
+  "growth": {
+   "min": 0,
+   "max": 6,
+   "step": 0.5,
+   "default": 3
+  }
+ },
+ "other_height_ft": 165,
+ "acres_override": {
+  "122497166000": 15.15
+ },
+ "lod": {
+  "hiIn": 700,
+  "hiOut": 1000,
+  "trIn": 900,
+  "trOut": 1300
+ },
+ "example_address": "22819 Oatlands Grove Pl"
+}

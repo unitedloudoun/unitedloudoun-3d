@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script>
+  document.write('<base href="' + (location.hostname.endsWith('github.io') ? '/unitedloudoun-3d/' : '/3d/') + '">');
+</script>
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Route 3A in 3D - Loudoun Valley Estates | United Loudoun</title>
+<meta name="description" content="A 3D model of Dominion's approved Golden-Mars Route 3A transmission line through Loudoun Valley Estates in Ashburn, Virginia. Compare before and after, summer and winter, and find your own house. An illustration from public record figures, not an engineering survey.">
+<meta property="og:title" content="Route 3A in 3D - Loudoun Valley Estates">
+<meta property="og:description" content="See the approved Golden-Mars Route 3A line from your street. Built from public record figures; not an engineering survey.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#16232f">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23e8452c'/%3E%3Ctext x='16' y='22' font-family='sans-serif' font-weight='700' font-size='16' text-anchor='middle' fill='%23ffffff'%3EUL%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/app.css">
+<script type="importmap">
+{ "imports": { "three": "./vendor/three/three.module.js", "three/addons/": "./vendor/three/addons/" } }
+</script>
+</head>
+<body>
+<div id="wrap"></div>
+<p id="sceneDesc" class="sr">Interactive 3D view of the Route 3A power line corridor through Loudoun Valley Estates: terrain, trees, houses, the approved towers and wires, and other routes considered in the case. All controls are also available in the panel.</p>
+<div id="labels" aria-hidden="true"></div>
+<div id="roadLabels" aria-hidden="true"></div>
+<div id="loading" role="status" aria-live="polite"><div id="loadText">Loading 0%</div><div id="loadBar"><div id="loadFill"></div></div></div>
+
+<div id="panel">
+  <div id="panelHead">
+    <h1>Route 3A - Loudoun Valley Estates</h1>
+    <button id="menuBtn" aria-expanded="true" aria-controls="panel">Hide</button>
+  </div>
+  <div id="pinned">
+    <div class="muted">Illustration from public record figures, not an engineering survey. <a href="sources.html" target="_blank" rel="noopener">Sources</a></div>
+    <div id="areaRow"><label for="areaSel" class="sr">Area shown</label><select id="areaSel" class="field" aria-label="Area shown"><option value="lve">Area: Loudoun Valley Estates</option><option value="deimos">Area: Deimos and Shreveport South</option></select></div>
+    <div class="seg">
+      <div class="views" role="group" aria-label="Before or after the line is built"><button data-v="existing">Before</button><button data-v="approved" class="on">After</button></div>
+      <div class="views" role="group" aria-label="Season"><button data-s="on" title="Leaves on">Summer</button><button data-s="off" class="on" title="Leaves off">Winter</button></div>
+    </div>
+    <div id="viewNote" class="muted"></div>
+    <div id="search">
+      <label class="sr" for="addr">Find a house by address</label>
+      <div class="rowx"><input id="addr" class="field" placeholder="Find my house by address" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="addrRes"><button id="addrClear" title="Clear the address" aria-label="Clear the address">&times;</button></div>
+      <div id="addrRes" role="listbox" aria-label="Matching addresses" hidden></div>
+      <div id="addrOut" aria-live="polite" hidden></div>
+    </div>
+    <div class="tabs" role="tablist"><button data-tab="places" class="on" role="tab">Places</button><button data-tab="tours" role="tab">Tours</button><button data-tab="layers" role="tab">Layers</button><button data-tab="adjust" role="tab">Adjust</button></div>
+  </div>
+  <section data-pane="places">
+    <h2>Go to</h2>
+    <div class="views"><button id="homeBtn2">Starting view</button><button id="camOver">Whole route</button></div>
+    <div hidden><button id="camAws">Amazon campus</button><button id="camEas">The 8th easement</button></div>
+    <div id="bmBuiltin"></div>
+    <div class="editonly">
+      <div class="muted"><b>Editing mode.</b> Only you see these tools. Move the 3D view until it shows what you want, then save it below as a new draft. It saves the camera, Before or After and Summer or Winter exactly as they are now.</div>
+      <label for="bmName" style="margin-top:8px;font-weight:600">Save the current view as a new draft</label>
+      <div style="display:flex;gap:4px"><input id="bmName" class="field" placeholder="Name for this view, e.g. Oatlands Grove Pl back yard" autocomplete="off"><button id="bmSave" class="btn" style="flex:none">Save view</button></div>
+      <div id="bmSaveMsg" class="muted" aria-live="polite" style="margin-top:4px"></div>
+      <h2>Your drafts <span style="font-weight:400">kept in this browser; click a name to go there</span></h2>
+      <div id="bmMine"></div>
+      <div class="views" style="margin-top:8px"><button id="bmCopyAll">Copy my drafts</button></div>
+      <div class="muted" style="margin-top:4px">To make them the bookmarks everyone sees, copy them and have them added to bookmarks.js.</div>
+    </div>
+    <div id="vpButtons" hidden></div>
+    <h2>Points along 3A</h2>
+    <label for="goStruct" class="muted">Go to structure</label>
+    <select id="goStruct"></select>
+    <div class="muted" style="margin-top:4px">Or step from one structure to the next with the arrows at the bottom of the screen.</div>
+    <h2>Share</h2>
+    <div class="views"><button id="bmLink">Copy link to this view</button></div>
+    <div class="muted" id="bmMsg" style="margin-top:4px" aria-live="polite"></div>
+  </section>
+  <section data-pane="tours" hidden>
+    <h2>Fly along the line</h2>
+    <div class="muted">Pause at any point to look around; the slider moves along the route.</div>
+    <div id="tourPick"></div>
+    <div class="views" style="margin-top:8px"><button id="flyBtn">Fly along, Mars to Golden</button></div>
+    <label class="row"><input type="checkbox" id="flyAuto" checked>Switch Before and After while flying</label>
+    <label for="flyPos" class="muted" style="margin-top:8px">Position along the route, Mars end (left) to Golden end (right)</label>
+    <input id="flyPos" type="range" min="0" max="1000" value="0">
+    <div class="editonly" id="tourMaker">
+      <h2>Make a tour</h2>
+      <div class="muted"><b>Editing mode.</b> Move the 3D view to the first spot and add it as a stop, then the next, and so on. The tour flies smoothly from stop to stop in order and keeps Before or After and Summer or Winter as they were at each stop. Kept in this browser until it is added to tours.js.</div>
+      <label for="tmName" style="margin-top:8px;font-weight:600">Tour name</label>
+      <input id="tmName" class="field" placeholder="e.g. Rock Ridge to the clubhouse" autocomplete="off">
+      <div id="tmCam" style="margin-top:8px">
+        <div style="font-weight:600">Aim the camera</div>
+        <label class="slider" for="tcTurn">Turn around the spot <span><b id="tcTurnV">0 deg</b></span></label>
+        <input id="tcTurn" type="range" min="-180" max="180" step="1" value="0">
+        <label class="slider" for="tcDive">Dive angle (down to the spot) <span><b id="tcDiveV">30 deg</b></span></label>
+        <input id="tcDive" type="range" min="2" max="89" step="1" value="30">
+        <label class="slider" for="tcDist">Distance from the spot <span><b id="tcDistV">1,000 ft</b></span></label>
+        <input id="tcDist" type="range" min="0" max="1000" step="1" value="500">
+        <label class="slider" for="tcAlt">Camera altitude (above the ground under it) <span><b id="tcAltV">400 ft</b></span></label>
+        <input id="tcAlt" type="range" min="0" max="1000" step="1" value="500">
+        <div class="views" style="margin-top:6px"><button id="tcLookL" title="Turn the view left without moving the camera">Look left</button><button id="tcLookR" title="Turn the view right without moving the camera">Look right</button></div>
+        <div class="views" style="margin-top:6px"><button id="tcUp" title="Raise the camera and the spot 10 m">Raise</button><button id="tcDown" title="Lower the camera and the spot 10 m">Lower</button><button id="tcTop" title="Look straight down at the spot">Straight down</button></div>
+        <div style="font-weight:600;margin-top:10px">Move (keeps the angle, distance and height)</div>
+        <div class="tcPad">
+          <span></span><button id="tcFwd" title="Move forward" aria-label="Move forward">&uarr;</button><span></span>
+          <button id="tcLeft" title="Move left" aria-label="Move left">&larr;</button>
+          <select id="tcStep" class="field" aria-label="Step size"><option value="25">25 m</option><option value="100" selected>100 m</option><option value="300">300 m</option></select>
+          <button id="tcRight" title="Move right" aria-label="Move right">&rarr;</button>
+          <span></span><button id="tcBack" title="Move back" aria-label="Move back">&darr;</button><span></span>
+        </div>
+        <div class="views" style="margin-top:6px"><button id="tcClick" aria-pressed="false" title="Your next click in the 3D view moves the spot there">Click in the view to move there</button></div>
+        <div class="muted" style="margin-top:4px">The spot is the point in the middle of the view. Drag in the 3D view as usual, then fine-tune here.</div>
+      </div>
+      <div class="views" style="margin-top:8px"><button id="tmAdd">Add this view as a stop</button></div>
+      <div id="tmList" style="margin-top:8px"></div>
+      <div class="views" style="margin-top:8px"><button id="tmPlay">Play draft</button><button id="tmCopy">Copy tour</button></div>
+      <div class="views" style="margin-top:8px"><button id="tmCopyBm" title="A bookmark that plays these stops; as the first bookmark it plays when the page opens">Copy as a bookmark (mini tour)</button></div>
+      <div class="views" style="margin-top:8px"><button id="tmLoad">Edit the picked tour</button><button id="tmClear">Clear draft</button></div>
+      <div id="tmMsg" class="muted" aria-live="polite" style="margin-top:4px"></div>
+    </div>
+  </section>
+  <section data-pane="layers" hidden>
+    <h2>Route 3A</h2>
+    <label class="row"><input type="checkbox" id="tHi" checked><span class="sw" style="background:#ff5a00"></span>Highlight colors (3A orange, existing blue)</label>
+    <label class="row"><input type="checkbox" id="tLabels" checked>Structure labels</label>
+    <label class="row"><input type="checkbox" id="tClear" checked><span class="sw" style="background:#ff5a00"></span>150 ft clearing edge <a class="tag" href="sources.html#clearing" target="_blank" rel="noopener">assumption</a></label>
+    <label class="row"><input type="checkbox" id="tDomRow"><span class="sw" style="background:#ff5a00"></span>Dominion right-of-way polygon</label>
+
+    <h2>Routes in the case</h2>
+    <div id="routeToggles"></div>
+    <div class="muted" style="margin-top:4px">Tower positions on these routes are not in the record. <a class="tag" href="sources.html#other-routes" target="_blank" rel="noopener">est.</a></div>
+    <label class="row"><input type="checkbox" id="tRowOther" checked>Rights-of-way, shown with each route <a class="tag" href="sources.html#row-other" target="_blank" rel="noopener">source</a></label>
+    <div id="otherNote" hidden></div>
+
+    <h2>Easements and parcels</h2>
+    <label class="row"><input type="checkbox" id="tEas">Show easements</label>
+    <div id="easCats" class="indent">
+      <label class="row"><input type="checkbox" data-ecat="1" checked><span class="sw"></span>7 accepted by the Board (Feb. 11, 2026)</label>
+      <label class="row"><input type="checkbox" data-ecat="2" checked><span class="sw"></span>8th, not accepted (LVE Lot M)</label>
+      <label class="row"><input type="checkbox" data-ecat="5" checked><span class="sw"></span>Coalition Parcel 8 (County open-space easement)</label>
+      <label class="row"><input type="checkbox" data-ecat="4" checked><span class="sw"></span>Other County-held easements</label>
+      <label class="row"><input type="checkbox" data-ecat="3" checked><span class="sw"></span>Lot L, donated to the School Board (not an easement)</label>
+    </div>
+    <div class="muted"><a href="sources.html#easements" target="_blank" rel="noopener">What the easements show</a></div>
+    <div id="easFacts" hidden></div>
+    <label class="row"><input type="checkbox" id="tParcels"><span class="sw" style="background:#fff2a8"></span>Property lines (County parcels)</label>
+
+    <h2>Development</h2>
+    <label class="row"><input type="checkbox" id="tMoorefield" checked><span class="sw" style="background:#c3ccd6"></span>Moorefield build-out <a class="tag" href="sources.html#moorefield" target="_blank" rel="noopener">est.</a></label>
+    <div class="muted">Planned buildings from the County-approved plans; blocks with no plan yet at the zoning maximum height.</div>
+
+    <h2>Map</h2>
+    <label class="row"><input type="checkbox" id="tExist" checked><span class="sw" style="background:#1f6fff"></span>Existing 230 kV lines (today)</label>
+    <label class="row"><input type="checkbox" id="tRoads" checked>Road names</label>
+    <label class="row"><input type="checkbox" id="tStream" checked><span class="sw" style="background:#00b7ff"></span>Highlight Broad Run</label>
+  </section>
+  <section data-pane="adjust" hidden>
+    <div class="muted" style="margin-top:12px">Values the record does not give.</div>
+    <label class="slider" for="hSlider">Structure height <span><b id="hVal"></b> <a class="tag" href="sources.html#height-3a" target="_blank" rel="noopener">est.</a></span></label>
+    <input id="hSlider" type="range" min="110" max="180" step="1" value="165">
+    <div class="muted">One height for every structure. Record range about 110-180 ft, not including foundations.</div>
+    <label class="slider" for="sSlider">Wire sag at mid-span <span><b id="sVal"></b> <a class="tag" href="sources.html#sag" target="_blank" rel="noopener">assumption</a></span></label>
+    <input id="sSlider" type="range" min="1" max="6" step="0.5" value="3">
+    <label class="slider" for="gSlider">Tree growth since 2022 <span><b id="gVal"></b> <a class="tag" href="sources.html#tree-growth" target="_blank" rel="noopener">est.</a></span></label>
+    <input id="gSlider" type="range" min="0" max="6" step="0.5" value="3">
+    <details><summary>Lowest wire over ground, per span</summary>
+      <div class="scroll"><table id="cTable"></table></div>
+      <div class="muted">Record minimum: 27.5 ft (500 kV), 22.5 ft (230 kV). Computed from the height and sag set above. <a href="sources.html#clearance" target="_blank" rel="noopener">About these figures</a></div>
+    </details>
+    <table id="tTable" hidden></table><div id="typeNote" hidden></div>
+    <div class="views" style="margin-top:16px"><button id="resetAll">Reset everything</button></div>
+  </section>
+  <div id="panelFoot">United Loudoun - unitedloudoun.org - updated <span id="updated"></span> - <a href="sources.html" target="_blank" rel="noopener">Sources and References</a></div>
+</div>
+
+<div id="vpNote" class="off" role="status" aria-live="polite"></div>
+<div id="viewBar" hidden role="group" aria-label="Leave this view">
+  <span id="viewBarText">Street-level view.</span>
+  <button id="vbOver" class="vbMain">Back to overhead</button>
+  <button id="vbSpot">Spot options</button>
+</div>
+<div id="spotCard" hidden role="dialog" aria-label="About this spot">
+  <button id="spotClose" title="Close" aria-label="Close">&times;</button>
+  <button id="spotMin" class="editonly" title="Minimize: show only the title bar" aria-label="Minimize the card" aria-expanded="true">&minus;</button>
+  <div id="spotTitle"></div>
+  <div id="spotLines" class="muted"></div>
+  <div class="muted" style="margin-top:4px"><a id="spotSrc" href="sources.html" target="_blank" rel="noopener">Source</a></div>
+  <div class="views"><button data-sv="over">Overhead</button><button data-sv="bird">Angled</button><button data-sv="ground">On the ground</button><button data-sv="orbit">Orbit</button></div>
+  <div class="editonly" id="orbAdj">
+    <label class="slider" for="orbTilt">Orbit height angle <span><b id="orbTiltV">32 deg</b></span></label>
+    <input id="orbTilt" type="range" min="10" max="75" step="1" value="32">
+    <label class="slider" for="orbDist">Orbit distance <span><b id="orbDistV">1,000 ft</b></span></label>
+    <input id="orbDist" type="range" min="80" max="900" step="10" value="310">
+    <label class="slider" for="orbAlt">Orbit altitude (above the spot) <span><b id="orbAltV">525 ft</b></span></label>
+    <input id="orbAlt" type="range" min="10" max="700" step="5" value="160">
+    <div class="views" style="margin-top:6px"><button id="orbLeft" class="on" aria-pressed="true">Orbit left</button><button id="orbRight" aria-pressed="false">Orbit right</button><button id="orbPause" aria-pressed="false">Pause</button></div>
+    <label class="slider" for="orbSpeed">Orbit speed <span><b id="orbSpeedV">50 s per circle</b></span></label>
+    <input id="orbSpeed" type="range" min="15" max="240" step="5" value="50" aria-describedby="orbSpeedV">
+    <label class="slider" for="orbStart">Starting point <span><b id="orbStartV">south of the spot</b></span></label>
+    <input id="orbStart" type="range" min="0" max="355" step="5" value="180" aria-describedby="orbStartV">
+    <div class="muted">Moving any of these orbits this spot. Saving while it orbits keeps the angle, distance, direction and speed, and the bookmark starts its orbit from the starting point.</div>
+  </div>
+  <div class="views editonly" style="margin-top:4px"><button id="spotSave">Save this view as a draft bookmark</button></div>
+  <div id="spotMsg" class="muted"></div>
+</div>
+<div id="watermark" aria-hidden="true">
+  <div class="ulogo">UNITED<br>LOUDOUN</div>
+  <div class="wmt"><div class="wm2">unitedloudoun.org</div></div>
+</div>
+<div id="caption">
+  <button id="prevStruct" title="Previous structure, toward Mars (left arrow)" aria-label="Previous structure, toward Mars">&#9664;</button>
+  <div id="stepNote">Step along Route 3A one structure at a time.</div>
+  <button id="nextStruct" title="Next structure, toward Golden (right arrow)" aria-label="Next structure, toward Golden">&#9654;</button>
+</div>
+<div id="navBtns">
+  <button id="compass" title="Compass: the red needle points north. Click to turn the view north-up." aria-label="Turn the view north-up">
+    <svg viewBox="-22 -22 44 44"><circle r="20" fill="none" stroke="currentColor" stroke-opacity=".35"/>
+      <g id="compassDial"><polygon points="0,-17 5,0 -5,0" fill="#e53935"/><polygon points="0,17 5,0 -5,0" fill="currentColor" fill-opacity=".55"/>
+        <text x="0" y="-19.5" text-anchor="middle" dominant-baseline="middle" font-size="7" font-weight="700" fill="#e53935" font-family="system-ui">N</text></g></svg>
+  </button>
+  <button id="zIn" title="Zoom in" aria-label="Zoom in"><svg viewBox="0 0 20 20"><path d="M10 4v12M4 10h12"/></svg></button>
+  <button id="zOut" title="Zoom out" aria-label="Zoom out"><svg viewBox="0 0 20 20"><path d="M4 10h12"/></svg></button>
+  <button id="homeBtn" title="Back to the starting view" aria-label="Back to the starting view"><svg viewBox="0 0 20 20"><path d="M3 10l7-6 7 6M5 9v7h10V9"/></svg></button>
+  <div class="gap"></div>
+  <div class="navlab" aria-hidden="true">Drag to</div>
+  <button id="mMove" class="on" title="Move: drag slides the map" aria-label="Drag moves the map"><svg viewBox="0 0 20 20"><path d="M10 2v16M2 10h16M10 2l-2.5 2.5M10 2l2.5 2.5M10 18l-2.5-2.5M10 18l2.5-2.5M2 10l2.5-2.5M2 10l2.5 2.5M18 10l-2.5-2.5M18 10l-2.5 2.5"/></svg><span class="bl">Move</span></button>
+  <button id="mRot" title="Turn: drag rotates and tilts the view" aria-label="Drag rotates and tilts the view"><svg viewBox="0 0 20 20"><path d="M16 10a6 6 0 1 1-2-4.5M16 3v3.5h-3.5"/></svg><span class="bl">Turn</span></button>
+</div>
+<div id="mapBox"><button id="mapToggle" aria-expanded="true">Hide map</button><canvas id="map" width="460" height="600" role="img" aria-label="Small map of the model area. Click to jump there."></canvas></div>
+
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
